@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.6.4] - 2026-12-17
+- **Bug Fixes**
+  - [Download] Fixed filenames showing `anonymous` on direct watch pages for videos hidden from creator profiles when the video card links to the uploader. Clean Viewer uses the same username in its title and download filenames.
+
 ## [2.6.3] - 2026-11-05
 - **Maintenance**
   - Updated type annotations and cleaned up internal code. No functional changes.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RedGIFs Video Download Button
 // @namespace    https://github.com/p65536
-// @version      2.6.3
+// @version      2.6.4
 // @license      MIT
 // @description  Adds a download button (for one-click HD downloads) and an "Open in New Tab" button to each video on the RedGIFs site.
 // @icon         https://www.redgifs.com/favicon.ico
@@ -82,6 +82,7 @@
     VIDEO_CONTAINER_SELECTOR: '.GifPreview',
     VISIBLE_VIDEO_CONTAINER_SELECTOR: '.GifPreview.VisibleOnly',
     TILE_ITEM_SELECTOR: '.tileItem',
+    PROFILE_LINK_SELECTOR: 'a.userAvatar[href^="/users/"]',
     WATCH_URL_BASE: 'https://www.redgifs.com/watch/',
     TOAST_DURATION: 3000,
     TOAST_ERROR_DURATION: 6000,
@@ -2999,26 +3000,6 @@ visibility: hidden !important;
         sentinel.on(selector, handler);
       };
 
-      // Shared ID extractor for dataset-based IDs
-      const getFeedId = (el) => {
-        // Ensure element is HTMLElement to access dataset
-        if (!(el instanceof HTMLElement)) return null;
-
-        // ID is in 'data-feed-item-id'
-        const feedId = el.dataset.feedItemId;
-        // Filter out non-video items (e.g. 'feed-module-...') and normalize to lowercase
-        if (feedId && !feedId.startsWith('feed-module-')) {
-          return feedId.toLowerCase();
-        }
-        // Fallback: Check for ID attribute if layout reverts or mixed
-        // Tile IDs were just the ID, Preview IDs were 'gif_ID'
-        if (el.id) {
-          const idPart = el.id.startsWith('gif_') ? el.id.split('_')[1] : el.id;
-          return idPart ? idPart.toLowerCase() : null;
-        }
-        return null;
-      };
-
       // Set up the listener using Sentinel.
       // When Sentinel registers a new selector, it rewrites its stylesheet.
       // This triggers the animationstart event for both elements
@@ -3027,14 +3008,14 @@ visibility: hidden !important;
       // Setup observer for Tile Items (Grid View)
       registerObserver(CONSTANTS.TILE_ITEM_SELECTOR, (element) => {
         if (element instanceof HTMLElement) {
-          this._onElementFound(element, getFeedId, CONSTANTS.CONTEXT_TYPE.TILE);
+          this._onElementFound(element, CONSTANTS.CONTEXT_TYPE.TILE);
         }
       });
 
       // Setup observer for Video Containers (Preview/Watch View)
       registerObserver(CONSTANTS.VIDEO_CONTAINER_SELECTOR, (element) => {
         if (element instanceof HTMLElement) {
-          this._onElementFound(element, getFeedId, CONSTANTS.CONTEXT_TYPE.PREVIEW);
+          this._onElementFound(element, CONSTANTS.CONTEXT_TYPE.PREVIEW);
         }
       });
 
@@ -3042,18 +3023,33 @@ visibility: hidden !important;
     }
 
     /**
+     * Extracts the normalized media ID from a tile or preview.
+     * @param {HTMLElement} element
+     * @private
+     */
+    _getFeedId(element) {
+      const feedId = element.dataset.feedItemId;
+      if (feedId && !feedId.startsWith('feed-module-')) {
+        return feedId.toLowerCase();
+      }
+
+      // Older layouts used the media ID on tiles and 'gif_ID' on previews.
+      const idPart = element.id.startsWith('gif_') ? element.id.split('_')[1] : element.id;
+      return idPart ? idPart.toLowerCase() : null;
+    }
+
+    /**
      * Generic handler for found elements.
      * @param {HTMLElement} element The found DOM element.
-     * @param {(element: HTMLElement) => string|null} idExtractor A function to extract the media ID from the element.
      * @param {string} type The context type of the element (from CONSTANTS.CONTEXT_TYPE).
      * @private
      */
-    _onElementFound(element, idExtractor, type) {
+    _onElementFound(element, type) {
       if (!element) {
         return;
       }
 
-      const mediaId = idExtractor(element);
+      const mediaId = this._getFeedId(element);
       // Robust check: Ensure mediaId is truthy (not null, undefined, or empty string)
       if (mediaId) {
         this._addButtonsToElement(element, mediaId, type);
@@ -3095,8 +3091,7 @@ visibility: hidden !important;
               e.preventDefault();
               e.stopPropagation();
 
-              this.mediaInfoManager
-                .getMediaInfo(mediaId)
+              this._getMediaInfoForButton(mediaId, e.currentTarget)
                 .then((mediaInfo) => {
                   if (mediaInfo) {
                     this._openCleanViewer(mediaInfo, mediaId);
@@ -3165,7 +3160,7 @@ visibility: hidden !important;
       this.ui.showToast('Fetching media info...', 'info');
 
       try {
-        const mediaInfo = await this.mediaInfoManager.getMediaInfo(mediaId);
+        const mediaInfo = await this._getMediaInfoForButton(mediaId, button);
         if (!mediaInfo) {
           this.ui.showToast('Could not retrieve media details.', 'error');
           this.ui.updateButtonState(button, 'ERROR');
@@ -3189,9 +3184,32 @@ visibility: hidden !important;
     }
 
     /**
+     * Supplements missing author metadata from the clicked button's media card.
+     * @param {string} mediaId
+     * @param {EventTarget|null} button
+     * @private
+     */
+    async _getMediaInfoForButton(mediaId, button) {
+      const mediaInfo = await this.mediaInfoManager.getMediaInfo(mediaId);
+      const userName = String(mediaInfo?.userName ?? '').trim().toLowerCase();
+      if (!mediaInfo || (userName && userName !== 'anonymous') || !(button instanceof Element)) return mediaInfo;
+
+      const card = button.closest(CONSTANTS.VIDEO_CONTAINER_SELECTOR);
+      if (!(card instanceof HTMLElement) || !card.isConnected || this._getFeedId(card) !== mediaId) return mediaInfo;
+
+      for (const link of card.querySelectorAll(CONSTANTS.PROFILE_LINK_SELECTOR)) {
+        if (link.closest(CONSTANTS.VIDEO_CONTAINER_SELECTOR) !== card) continue;
+
+        const profileName = link.getAttribute('href')?.split(/[/?#]/)[2];
+        if (profileName && profileName.toLowerCase() !== 'anonymous') return { ...mediaInfo, userName: profileName };
+      }
+      return mediaInfo;
+    }
+
+    /**
      * Opens the media in a clean, minimalist viewer in a new tab.
      * For videos, it uses <video>; for images, it shows the image directly.
-     * @param {Awaited<ReturnType<MediaInfoManager['getMediaInfo']>>} mediaInfo - The cached media info.
+     * @param {Awaited<ReturnType<MediaInfoManager['getMediaInfo']>>} mediaInfo - The media info used by the viewer.
      * @param {string} mediaId - The media ID.
      * @private
      */

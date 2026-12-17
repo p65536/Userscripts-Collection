@@ -20,14 +20,14 @@ This collection contains userscripts designed for adult websites.
 
 ## Recent Updates
 
+### 2026-12-17
+- Updated `RedGIFs Video Download Button` (v2.6.3 -> v2.6.4)  
+
 ### 2026-11-05
 - Updated `RedGIFs Video Download Button` (v2.6.2 -> v2.6.3)  
 
 ### 2026-08-09
 - Updated `RedGIFs Video Download Button` (v2.6.1 -> v2.6.2)  
-
-### 2026-07-14
-- Updated `RedGIFs Video Download Button` (v2.6.0 -> v2.6.1)  
 
 ---
 
@@ -51,14 +51,14 @@ It also features **customizable user settings** (e.g., Hover Mode) and a powerfu
 
 | Platform | GitHub | Greasy Fork | Sleazy Fork | Version | Last Updated | Changelog |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **RedGifs** | [![Download](https://img.shields.io/badge/Download-blue?style=flat-square&logo=download)](https://raw.githubusercontent.com/p65536/Userscripts-Collection/main/scripts/RedGIFs-Video-Download-Button/RedGIFs-Video-Download-Button.user.js) | [![Greasy Fork](https://img.shields.io/badge/Install-green?style=flat-square&logo=greasyfork)](https://greasyfork.org/en/scripts/545472-redgifs-video-download-button) | [![Sleazy Fork](https://img.shields.io/badge/Install-pink?style=flat-square&logo=greasyfork)](https://sleazyfork.org/en/scripts/545472-redgifs-video-download-button) | 2.6.3 | 2026-11-05 | [View](./docs/RedGIFs-Video-Download-Button/CHANGELOG.md) |
+| **RedGifs** | [![Download](https://img.shields.io/badge/Download-blue?style=flat-square&logo=download)](https://raw.githubusercontent.com/p65536/Userscripts-Collection/main/scripts/RedGIFs-Video-Download-Button/RedGIFs-Video-Download-Button.user.js) | [![Greasy Fork](https://img.shields.io/badge/Install-green?style=flat-square&logo=greasyfork)](https://greasyfork.org/en/scripts/545472-redgifs-video-download-button) | [![Sleazy Fork](https://img.shields.io/badge/Install-pink?style=flat-square&logo=greasyfork)](https://sleazyfork.org/en/scripts/545472-redgifs-video-download-button) | 2.6.4 | 2026-12-17 | [View](./docs/RedGIFs-Video-Download-Button/CHANGELOG.md) |
 
 ##### Configuration (Settings Menu)
 
 Access the settings via your userscript manager's menu:
 
 1.  Open the **Tampermonkey** (or equivalent) menu in your browser.
-2.  Select **RedGIFs Video Download Button Settings**.
+2.  Select **Open Settings** under **RedGIFs Video Download Button**.
 3.  Configure your preferences in the modal window.
 
 ![Settings Menu](./docs/RedGIFs-Video-Download-Button/images/settings_menu.png)  
